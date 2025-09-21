@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CityLink 305 - Robust Smart City Explorer</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
+    <link rel="stylesheet" href="styles1.css">
+    <!-- PWA Manifest for installability -->
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <header>
+        <h1>CityLink 305</h1>
+        <p>Robust reporting for smart city challenges worldwide</p>
+        <nav class="header-controls">
+            <button id="dark-mode-toggle" class="header-interactive-element" aria-label="Toggle Dark Mode">Toggle Dark Mode</button>
+            <button id="geolocate" class="header-interactive-element" aria-label="Center map on my current location">Center on My Location</button>
+            <button id="heatmap-toggle" class="header-interactive-element" aria-label="Toggle Heatmap">Toggle Heatmap</button>
+            <button id="ai-suggest" class="header-interactive-element">AI Suggestion (Gemini)</button>
+            <button id="user-login" class="header-interactive-element">Login (Demo)</button>
+            <span id="user-status">Logged in as: Anonymous</span>
+            
+            <input type="text" id="city-search-input" class="header-interactive-element" placeholder="Search for a city..." aria-label="Search for a city">
+            <button id="search-city-btn" class="header-interactive-element">Go</button>
+            
+            <button id="language-toggle" class="header-interactive-element">Español</button>
+            <button id="global-data" class="header-interactive-element">Load Global Data</button>
+        </nav>
+    </header>
+    
+    <main class="container">
+        <section id="map-section">
+            <div id="map"></div>
+            <div id="loading" class="loading">Loading robust map...<div class="progress-bar"></div></div>
+        </section>
+        
+        <aside id="sidebar">
+            <h2>Report a New Location</h2>
+            <form id="report-form">
+                <label for="title">Title:</label>
+                <input type="text" id="title" required>
+                <label for="description">Description:</label>
+                <textarea id="description" rows="3"></textarea>
+                <label for="type">Type:</label>
+                <select id="type" required>
+                    <option value="wifi">Public Wi-Fi</option>
+                    <option value="bike">Bike Share</option>
+                    <option value="ev">EV Charger</option>
+                    <option value="sustain">Sustainability Spot</option>
+                </select>
+                <label for="user">Your Name (Optional):</label>
+                <input type="text" id="user">
+                <label for="lat">Latitude:</label>
+                <input type="number" id="lat" step="any" required>
+                <label for="lng">Longitude:</label>
+                <input type="number" id="lng" step="any" required>
+                <button type="submit" class="premium-button" id="submit-button">Add Report</button>
+            </form>
+            
+            <h2>Reported Locations</h2>
+            <input type="text" id="search-input" placeholder="Search by title, user, or description...">
+            <select id="type-filter">
+                <option value="all">All Types</option>
+                <option value="wifi">Public Wi-Fi</option>
+                <option value="bike">Bike Share</option>
+                <option value="ev">EV Charger</option>
+                <option value="sustain">Sustainability Spot</option>
+            </select>
+            <button id="my-reports-toggle" class="header-interactive-element">Show My Reports Only</button>
+            <ul id="locations-list"></ul>
+            <button id="clear-data" class="premium-button secondary">Clear All Data</button>
+            <button id="export-data" class="premium-button">Export Reports</button>
+            <button id="import-data" class="premium-button">Import Reports</button>
+            <input type="file" id="import-file" style="display: none;">
+            
+            <h2>Analytics & Problem Solving</h2>
+            <canvas id="analytics-chart" width="300" height="200"></canvas>
+            <div id="analytics-text"></div>
+            <p class="help-text">How it solves problems: Reports highlight gaps in Miami's infrastructure (e.g., few EV chargers in an area). Export and share with city officials for real change!</p>
+        </aside>
+    </main>
+    
+    <!-- Report Modal -->
+    <div id="report-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+        <div class="modal-content">
+            <span id="modal-close" class="close" aria-label="Close">&times;</span>
+            <h2 id="report-modal-title">Edit/View Report</h2>
+            <input type="text" id="edit-title" placeholder="Title">
+            <textarea id="edit-description" rows="3" placeholder="Description"></textarea>
+            <select id="edit-type">
+                <option value="wifi">Public Wi-Fi</option>
+                <option value="bike">Bike Share</option>
+                <option value="ev">EV Charger</option>
+                <option value="sustain">Sustainability Spot</option>
+            </select>
+            <input type="text" id="edit-user" placeholder="User">
+            <p id="edit-coords"></p>
+            <button id="modal-save" class="premium-button">Save Changes</button>
+            <button id="modal-zoom" class="premium-button">Zoom to Location</button>
+            <button id="modal-share" class="premium-button">Share Report</button>
+            <button id="modal-delete" class="premium-button secondary">Delete Report</button>
+        </div>
+    </div>
+    
+    <!-- Onboarding Modal -->
+    <div id="onboarding-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-modal-title">
+        <div class="modal-content">
+            <span id="onboarding-close" class="close" aria-label="Close">&times;</span>
+            <h2 id="onboarding-modal-title">Welcome to CityLink 305!</h2>
+            <p>This app helps solve smart city challenges worldwide by letting you report and analyze urban resources like Wi-Fi or EV chargers in any city.</p>
+            <p><b>Why put data?</b> Your reports map gaps (e.g., no bike shares in a neighborhood), helping make cities more connected and sustainable globally!</p>
+            <p>Click the map to report, search to view, and use AI for suggestions.</p>
+            <button id="onboarding-ok" class="premium-button">Got It!</button>
+        </div>
+    </div>
+    
+    <!-- Toast for notifications -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    
+    <footer>
+        <p>&copy; 2025 CityLink 305 | Robust Build for 305 Hackathon - Now Worldwide!</p>
+    </footer>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.heat/dist/leaflet.heat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="scriptworking1.js" defer></script>
+</body>
+</html>

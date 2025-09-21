@@ -1,0 +1,95 @@
+// service-worker.js
+const CACHE_NAME = 'citylink-cache-v1.2'; // Increment version on updates to trigger new cache
+const urlsToCache = [
+    '/',
+    '/index.html',
+    '/styles.css',
+    '/script.js',
+    '/manifest.json',
+    '/favicon.ico', // Make sure this file exists if you linked it in HTML
+    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+    'https://unpkg.com/leaflet.heat/dist/leaflet.heat.js',
+    'https://cdn.jsdelivr.net/npm/chart.js',
+    'https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap'
+    // Add any other critical assets (images, other fonts, etc.)
+];
+
+self.addEventListener('install', event => {
+    console.log('[Service Worker] Install');
+    event.waitUntil(
+        caches.open(CACHE_NAME)
+            .then(cache => {
+                console.log('[Service Worker] Pre-caching assets...');
+                return cache.addAll(urlsToCache)
+                    .then(() => self.skipWaiting()) // Activates the new service worker immediately
+                    .catch(error => console.error('[Service Worker] Cache.addAll failed:', error));
+            })
+    );
+});
+
+self.addEventListener('activate', event => {
+    console.log('[Service Worker] Activate');
+    event.waitUntil(
+        caches.keys().then(cacheNames => {
+            return Promise.all(
+                cacheNames.map(cacheName => {
+                    if (cacheName !== CACHE_NAME) {
+                        console.log('[Service Worker] Deleting old cache:', cacheName);
+                        return caches.delete(cacheName);
+                    }
+                    return Promise.resolve();
+                })
+            );
+        }).then(() => self.clients.claim()) // Take control of un-controlled clients (pages)
+    );
+});
+
+self.addEventListener('fetch', event => {
+    const url = new URL(event.request.url);
+
+    // Skip caching for external APIs like Gemini, OpenChargeMap
+    // These should always go to the network.
+    if (url.hostname.includes('generativelanguage.googleapis.com') || 
+        url.hostname.includes('api.openchargemap.io') ||
+        url.protocol.startsWith('chrome-extension')) { // Ignore chrome extensions
+        return fetch(event.request);
+    }
+
+    event.respondWith(
+        caches.match(event.request)
+            .then(response => {
+                // Cache hit - return response
+                if (response) {
+                    return response;
+                }
+                // No match in cache, go to network
+                return fetch(event.request).then(
+                    fetchResponse => {
+                        // Check if we received a valid response
+                        if (!fetchResponse || fetchResponse.status !== 200 || fetchResponse.type !== 'basic') {
+                            return fetchResponse;
+                        }
+                        // IMPORTANT: Clone the response. A response is a stream
+                        // and can only be consumed once. We must clone it so that
+                        // the browser can consume the original response and we can
+                        // consume the clone to put it in the cache.
+                        const responseToCache = fetchResponse.clone();
+                        caches.open(CACHE_NAME).then(cache => {
+                            cache.put(event.request, responseToCache);
+                        });
+                        return fetchResponse;
+                    }
+                );
+            })
+            .catch(error => {
+                console.error('[Service Worker] Fetch failed for:', event.request.url, error);
+                // Optionally, serve an offline page or fallback content for certain requests
+                // For example:
+                // if (event.request.mode === 'navigate') {
+                //     return caches.match('/offline.html');
+                // }
+                throw error; // Rethrow to show actual network error if no offline fallback
+            })
+    );
+});

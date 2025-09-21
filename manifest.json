@@ -1,0 +1,15 @@
+{
+  "name": "CityLink 305",
+  "short_name": "CityLink",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#007bff",
+  "icons": [
+    {
+      "src": "icon.png", // Add a 512x512 icon image
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

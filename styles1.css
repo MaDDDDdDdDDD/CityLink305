@@ -1,0 +1,329 @@
+:root {
+    --primary-color: #007bff;
+    --secondary-color: #f4f4f4;
+    --text-color: #333;
+    --accent-color: #28a745;
+    --bg-color: #fff;
+    --border-color: #ddd;
+    --shadow-color: rgba(0,0,0,0.1);
+}
+
+body.dark-mode {
+    --primary-color: #0056b3;
+    --secondary-color: #1e1e1e;
+    --text-color: #f4f4f4;
+    --accent-color: #2ecc71;
+    --bg-color: #2c2c2c;
+    --border-color: #444;
+    --shadow-color: rgba(255,255,255,0.1);
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(to bottom, var(--secondary-color), var(--bg-color));
+    color: var(--text-color);
+    line-height: 1.6;
+    transition: all 0.3s ease-in-out;
+}
+
+header {
+    text-align: center;
+    padding: 1.5rem;
+    background: linear-gradient(to right, var(--primary-color), #0056b3);
+    color: white;
+    box-shadow: 0 4px 8px var(--shadow-color);
+}
+
+.header-interactive-element {
+    background: white;
+    color: var(--primary-color);
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin: 0.5rem;
+    font-family: inherit;
+    font-size: inherit;
+    vertical-align: middle;
+}
+
+#city-search-input {
+    border: 1px solid var(--primary-color);
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    width: 150px;
+    color: var(--text-color);
+    background: white;
+}
+
+body.dark-mode #city-search-input {
+    background: var(--secondary-color);
+    border-color: var(--border-color);
+    color: var(--text-color);
+}
+
+.header-interactive-element:hover {
+    transform: scale(1.05);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+#city-search-input:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+#locations-list li:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+.header-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 1.5rem;
+    max-width: 1400px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+}
+
+#map {
+    height: 600px;
+    width: 100%;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px var(--shadow-color);
+    transition: height 0.3s ease;
+}
+
+.loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.2rem;
+    color: var(--text-color);
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+.progress-bar {
+    width: 100px;
+    height: 5px;
+    background: repeating-linear-gradient(
+        to right,
+        var(--accent-color) 0%,
+        var(--accent-color) 30%,
+        transparent 30%,
+        transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: progress 2s linear infinite;
+    border-radius: 2.5px;
+    animation-play-state: paused;
+}
+
+#sidebar {
+    background: var(--bg-color);
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px var(--shadow-color);
+    transition: all 0.3s ease;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+input, select, textarea {
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--secondary-color);
+    color: var(--text-color);
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--primary-color);
+    outline: none;
+}
+
+.premium-button {
+    background: linear-gradient(to right, var(--accent-color), #218838);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    padding: 0.75rem;
+}
+
+.premium-button:disabled {
+    background: gray;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.premium-button:hover:not(:disabled) {
+    transform: scale(1.05);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.premium-button.secondary {
+    background: linear-gradient(to right, #dc3545, #c82333);
+}
+
+#search-input, #type-filter {
+    margin-bottom: 1rem;
+}
+
+#locations-list {
+    list-style: none;
+    padding: 0;
+    max-height: 250px;
+    overflow-y: auto;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+#locations-list li {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+#locations-list li:hover {
+    background: var(--primary-color);
+    color: white;
+}
+
+#analytics-chart {
+    margin-top: 1rem;
+}
+
+.help-text {
+    font-size: 0.9rem;
+    font-style: italic;
+    margin-top: 1rem;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    animation: fadeIn 0.3s;
+}
+
+.modal-content {
+    background: var(--bg-color);
+    margin: 15% auto;
+    padding: 2rem;
+    border-radius: 12px;
+    width: 80%;
+    max-width: 500px;
+    box-shadow: 0 8px 16px var(--shadow-color);
+    transition: all 0.3s;
+}
+
+.close {
+    color: var(--text-color);
+    float: right;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.close:hover {
+    color: var(--accent-color);
+}
+
+.toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent-color);
+    color: white;
+    padding: 1rem;
+    border-radius: 8px;
+    display: none;
+    animation: fadeIn 0.5s, fadeOut 0.5s 2.5s;
+    z-index: 101;
+}
+
+footer {
+    text-align: center;
+    padding: 1.5rem;
+    background: linear-gradient(to right, var(--primary-color), #0056b3);
+    color: white;
+    box-shadow: 0 -4px 8px var(--shadow-color);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeOut {
+    to { opacity: 0; }
+}
+
+@keyframes progress {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+    #map {
+        height: 400px;
+    }
+    .header-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+    }
+    .header-interactive-element {
+        margin: 0.25rem 0;
+    }
+    #city-search-input {
+        width: auto;
+    }
+    header h1 {
+        font-size: 2em;
+    }
+    header p {
+        font-size: 0.9em;
+    }
+}
+
+#user-status {
+    color: white;
+    margin-left: 1rem;
+    font-weight: bold;
+    align-self: center;
+}
